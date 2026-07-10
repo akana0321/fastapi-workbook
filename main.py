@@ -1,9 +1,22 @@
-from fastapi import FastAPI;
+from fastapi import FastAPI, HTTPException, status;
+from pydantic import BaseModel, Field;
 
 app = FastAPI(
   title="My FastAPI Server",
   version="0.1.0"
 );
+
+class TodoCreate(BaseModel):
+  title: str = Field(min_length=1, max_length=100);
+  description: str = Field(default=None, max_length=500);
+
+class Todo(BaseModel):
+  id: int;
+  title: str;
+  description: str | None = None;
+  done: bool = False;
+
+todos: list[Todo] = [];
 
 @app.get("/")
 async def root():
@@ -12,3 +25,33 @@ async def root():
 @app.get("/health")
 async def health_check():
   return { "status": "OK" };
+
+@app.get("/todos", response_model=list[Todo])
+async def get_todos():
+  return todos;
+
+@app.post(
+  "/todos",
+  response_model=Todo,
+  status_code=status.HTTP_201_CREATED
+)
+async def create_todo(payload: TodoCreate):
+  todo = Todo(
+    id=len(todos) + 1,
+    **payload.model_dump()
+  )
+  
+  todos.append(todo);
+  return todo;
+
+@app.patch("/todos/{todo_id}/done", response_model=Todo)
+async def complete_todo(todo_id: int):
+  for todo in todos:
+    if todo.id == todo_id:
+      todo.done = True;
+      return todo;
+
+  raise HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Todo not found"
+  )
