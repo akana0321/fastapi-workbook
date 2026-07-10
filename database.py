@@ -14,7 +14,7 @@ engine = create_engine(
 요청마다 별도 Session을 만들어 쓰는 구조
 Session은 하나의 트랜잭션을 나타내는 상태 객체라 여러 요청이 공유하면 안 된다
 '''
-SesstionLocal = sessionmaker(
+SessionLocal = sessionmaker(
   bind=engine,
   autoflush=False,
   expire_on_commit=False,
