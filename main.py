@@ -1,6 +1,9 @@
 from fastapi import FastAPI
 
+from database import create_tables
 from routers.todos import router as todos_router
+
+create_tables()
 
 app = FastAPI(
   title="My FastAPI Application",

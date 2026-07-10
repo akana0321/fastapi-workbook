@@ -1,28 +1,55 @@
+from sqlalchemy.orm import Session
+
+from models.todo import TodoEntity
 from repositories import todo_repository
-from schemas.todo import Todo, TodoCreate, TodoUpdate
+from schemas.todo import TodoCreate, TodoUpdate
 
-todos: list[Todo] = []
-next_todo_id = 1
+def get_todos(db: Session) -> list[TodoEntity]:
+  return todo_repository.find_all(db)
 
-def get_todos() -> list[Todo]:
-  return todo_repository.find_all()
+def get_todo(db: Session, todo_id: int) -> TodoEntity | None:
+  return todo_repository.find_by_id(db, todo_id)
 
-def get_todo(todo_id: int) -> Todo | None:
-  return todo_repository.find_by_id(todo_id)
-
-def create_todo(payload: TodoCreate) -> Todo:
-  return todo_repository.insert(
-    title=payload.title,
-    description=payload.description,
+def create_todo(db: Session, payload: TodoCreate) -> TodoEntity:
+  todo = TodoEntity(
+    **payload.model_dump(),
   )
 
-def update_todo(todo_id: int, payload: TodoUpdate) -> Todo | None:
-  update_data = payload.model_dump(exclude_unset=True)
+  todo_repository.add(db, todo)
 
-  return todo_repository.update_by_id(
-    todo_id=todo_id,
-    update_data=update_data,
-  )
+  db.commit()
+  db.refresh(todo)
 
-def delete_todo(todo_id: int) -> bool:
-  return todo_repository.delete_by_id(todo_id)
+  return todo
+
+def update_todo(
+    db: Session,
+    todo_id: int,
+    payload: TodoUpdate,
+) -> TodoEntity | None:
+  todo = todo_repository.find_by_id(db, todo_id)
+
+  if todo is None: 
+    return None
+  
+  update_data = payload.model_dup(exclude_unset=True)
+
+  for field_name, value in update_data.items():
+    setattr(todo, field_name, value)
+
+  db.commit()
+  db.refresh(todo)
+
+  return todo
+
+def delete_todo(db: Session, todo_id: int) -> bool:
+  todo = todo_repository.find_by_id(db, todo_id)
+
+  if todo is None:
+    return False
+  
+  todo_repository.delete(db, todo)
+
+  db.commit()
+
+  return True
