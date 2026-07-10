@@ -22,6 +22,7 @@ class TodoUpdate(BaseModel):
   done: bool | None = None
 
 todos: list[Todo] = []
+next_todo_id = 1
 
 @app.get("/")
 async def root():
@@ -52,12 +53,16 @@ async def get_todo(todo_id: int):
   status_code=status.HTTP_201_CREATED
 )
 async def create_todo(payload: TodoCreate):
+  global next_todo_id
+
   todo = Todo(
-    id=len(todos) + 1,
+    id=next_todo_id,
     **payload.model_dump()
   )
   
   todos.append(todo)
+  next_todo_id += 1
+  
   return todo
 
 @app.patch("/todos/{todo_id}/done", response_model=Todo)
