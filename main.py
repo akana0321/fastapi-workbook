@@ -16,6 +16,11 @@ class Todo(BaseModel):
   description: str | None = None;
   done: bool = False;
 
+class TodoUpdate(BaseModel):
+  title: str | None = Field(default=None, min_length=1, max_length=100);
+  description: str | None = Field(default=None, max_length=500);
+  done: bool | None = None;
+
 todos: list[Todo] = [];
 
 @app.get("/")
@@ -55,3 +60,18 @@ async def complete_todo(todo_id: int):
     status_code=status.HTTP_404_NOT_FOUND,
     detail="Todo not found"
   )
+
+@app.patch("/todos/{todo_id}", response_model=Todo)
+async def update_todo(todo_id: int, payload: TodoUpdate):
+  for todo in todos:
+    if todo.id == todo_id:
+      update_data = payload.model_dump(exclude_unset=True);
+
+      for field_name, value in update_data.items():
+        setattr(todo, field_name, value);
+      return todo;
+
+  raise HTTPException(
+    status_code=status.HTTP_404_NOT_FOUND,
+    detail="Todo not found"
+  );
