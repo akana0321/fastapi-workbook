@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from core.exceptions import TodoNotFoundError
 from models.todo import TodoEntity
 from repositories.todo_repository import TodoRepository
 from schemas.todo import TodoCreate, TodoUpdate
@@ -12,8 +13,13 @@ class TodoService:
   def get_todos(self) -> list[TodoEntity]:
     return self.todo_repository.find_all()
   
-  def get_todo(self, todo_id: int) -> TodoEntity | None:
-    return self.todo_repository.find_by_id(todo_id)
+  def get_todo(self, todo_id: int) -> TodoEntity:
+    todo = self.todo_repository.find_by_id(todo_id)
+
+    if todo is None:
+      raise TodoNotFoundError(todo_id)
+    
+    return todo
   
   def create_todo(self, payload: TodoCreate) -> TodoEntity:
     todo = TodoEntity(**payload.model_dump())
@@ -24,8 +30,6 @@ class TodoService:
       # INSERT SQL을 DB에 전송하되 아직 commit하지 않는다.
       self.db.flush()
 
-      raise RuntimeError("rollback test")
-
       # DB에서 생성된 id, default 값 등을 다시 조회한다.
       self.db.refresh(todo)
 
@@ -35,12 +39,12 @@ class TodoService:
       self,
       todo_id: int,
       payload: TodoUpdate,
-  ) -> TodoEntity | None:
+  ) -> TodoEntity:
     with self.db.begin():
       todo = self.todo_repository.find_by_id(todo_id)
 
       if todo is None:
-        return None
+        raise TodoNotFoundError(todo_id)
       
       update_data = payload.model_dump(exclude_unset=True)
 
@@ -57,7 +61,7 @@ class TodoService:
       todo = self.todo_repository.find_by_id(todo_id)
 
       if todo is None:
-        return False
+        raise TodoNotFoundError(todo_id)
       
       self.todo_repository.delete(todo)
 

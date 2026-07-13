@@ -19,15 +19,7 @@ def get_todos(todo_service: TodoServiceDep):
 
 @router.get("/{todo_id}", response_model=Todo)
 def get_todo(todo_id: int, todo_service: TodoServiceDep):
-  todo = todo_service.get_todo(todo_id)
-
-  if todo is None:
-    raise HTTPException(
-      status_code=status.HTTP_404_NOT_FOUND,
-      detail="Todo not found"
-    )
-  
-  return todo
+  return todo_service.get_todo(todo_id)
 
 @router.post(
   "/",
@@ -46,15 +38,7 @@ def update_todo(
   payload: TodoUpdate,
   todo_service: TodoServiceDep,
 ):
-  todo = todo_service.update_todo(todo_id, payload)
-
-  if todo is None:
-    raise HTTPException(
-      status_code=status.HTTP_404_NOT_FOUND,
-      detail="Todo not found",
-    )
-  
-  return todo
+  return todo_service.update_todo(todo_id, payload)
 
 @router.delete(
   "/{todo_id}",
@@ -64,10 +48,4 @@ def delete_todo(
   todo_id: int,
   todo_service: TodoServiceDep,
 ):
-  is_deleted = todo_service.delete_todo(todo_id)
-
-  if not is_deleted:
-    raise HTTPException(
-      status_code=status.HTTP_404_NOT_FOUND,
-      detail="Todo not fount",
-    )
+  return todo_service.delete_todo(todo_id)

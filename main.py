@@ -1,11 +1,14 @@
 from fastapi import FastAPI
 
+from core.exception_handlers import register_exception_handlers
 from routers.todos import router as todos_router
 
 app = FastAPI(
   title="My FastAPI Application",
   version="0.1.0",
 )
+
+register_exception_handlers(app)
 
 @app.get("/")
 async def root():
