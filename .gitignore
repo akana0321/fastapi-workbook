@@ -1,27 +1,86 @@
-# Python artifacts
+# ==============================
+# Python bytecode / cache
+# ==============================
 __pycache__/
 *.py[cod]
+*$py.class
 *.pyo
 *.pyd
-.pytest_cache/
 
+# ==============================
 # Virtual environments
+# ==============================
 .venv/
-env/
 venv/
-.env
+env/
+ENV/
 
+# ==============================
+# Environment variables / secrets
+# ==============================
+.env
+.env.*
+*.env
+
+# 실제 환경변수 파일은 제외하되 예제 파일은 Git에 포함
+!.env.example
+
+# ==============================
+# Test / lint / type-check caches
+# ==============================
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.pyright/
+.tox/
+.nox/
+
+# ==============================
+# Test coverage
+# ==============================
+.coverage
+.coverage.*
+coverage.xml
+htmlcov/
+
+# ==============================
+# Build / packaging artifacts
+# ==============================
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+
+# ==============================
+# Logs
+# ==============================
+*.log
+logs/
+
+# ==============================
 # IDE settings
+# ==============================
 .vscode/
 .idea/
 
-# Environment files
-.env
-*.env
+# ==============================
+# Jupyter Notebook
+# ==============================
+.ipynb_checkpoints/
 
-# Logs
-*.log
-
+# ==============================
 # OS files
+# ==============================
 .DS_Store
 Thumbs.db
+desktop.ini
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
