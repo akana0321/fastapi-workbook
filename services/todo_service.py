@@ -18,41 +18,47 @@ class TodoService:
   def create_todo(self, payload: TodoCreate) -> TodoEntity:
     todo = TodoEntity(**payload.model_dump())
 
-    self.todo_repository.add(todo)
+    with self.db.begin():
+      self.todo_repository.add(todo)
 
-    self.db.commit()
-    self.db.refresh(todo)
+      # INSERT SQL을 DB에 전송하되 아직 commit하지 않는다.
+      self.db.flush()
+
+      raise RuntimeError("rollback test")
+
+      # DB에서 생성된 id, default 값 등을 다시 조회한다.
+      self.db.refresh(todo)
 
     return todo
   
   def update_todo(
       self,
       todo_id: int,
-      payload: TodoUpdate
+      payload: TodoUpdate,
   ) -> TodoEntity | None:
-    todo = self.todo_repository.find_by_id(todo_id)
+    with self.db.begin():
+      todo = self.todo_repository.find_by_id(todo_id)
 
-    if todo is None:
-      return None
-    
-    update_data = payload.model_dump(exclude_unset=True)
+      if todo is None:
+        return None
+      
+      update_data = payload.model_dump(exclude_unset=True)
 
-    for field_name, value in update_data.items():
-      setattr(todo, field_name, value)
+      for field_name, value in update_data.item():
+        setattr(todo, field_name, value)
 
-    self.db.commit()
-    self.db.refresh(todo)
+      self.db.flush()
+      self.db.refresh(todo)
 
     return todo
   
   def delete_todo(self, todo_id: int) -> bool:
-    todo = self.todo_repository.find_by_id(todo_id)
+    with self.db.begin():
+      todo = self.todo_repository.find_by_id(todo_id)
 
-    if todo is None:
-      return False
-    
-    self.todo_repository.delete(todo)
+      if todo is None:
+        return False
+      
+      self.todo_repository.delete(todo)
 
-    self.db.commit()
-    
     return True
