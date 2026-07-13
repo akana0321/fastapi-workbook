@@ -20,5 +20,6 @@ class TodoEntity(Base):
     )
     priority: Mapped[int] = mapped_column(
         nullable=False,
-        default=0
+        default=0,
+        server_default="0",
     )
