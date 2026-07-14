@@ -36,7 +36,7 @@ async def todo_not_found_handler(
 ) -> JSONResponse:
   return create_error_response(
     status_code=status.HTTP_404_NOT_FOUND,
-    code="TODO NOT FOUND",
+    code="TODO_NOT_FOUND",
     message=f"Todo {exc.todo_id} does not exist.",
   )
 
