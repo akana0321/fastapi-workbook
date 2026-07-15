@@ -48,7 +48,7 @@ class TodoService:
       
       update_data = payload.model_dump(exclude_unset=True)
 
-      for field_name, value in update_data.item():
+      for field_name, value in update_data.items():
         setattr(todo, field_name, value)
 
       self.db.flush()
