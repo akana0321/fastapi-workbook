@@ -213,7 +213,7 @@ def test_create_todo_validation_error(
 
   body = response.json()
 
-  assert body["code"] == "VALIDATAION_ERROR"
+  assert body["code"] == "VALIDATION_ERROR"
   assert body["message"] == "Request validation failed."
 
   error_fields = {

@@ -63,7 +63,7 @@ async def validadtion_error_handler(
 
   return create_error_response(
     status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
-    code="VALIDATAION_ERROR",
+    code="VALIDATION_ERROR",
     message="Request validation failed.",
     errors=errors,
   )
