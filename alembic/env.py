@@ -10,6 +10,7 @@ from database import Base
 
 # 모델을 import 해야 Base.metadata에 todos 테이블 정보가 등록된다.
 from models.todo import TodoEntity #naqa: F401
+from models.user import UserEntity #naqa: F401
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

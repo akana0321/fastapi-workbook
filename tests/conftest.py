@@ -10,7 +10,9 @@ from sqlalchemy.orm import Session, sessionmaker
 from database import Base
 from dependencies import get_db
 from main import app
-from models.todo import TodoEntity
+
+from models.todo import TodoEntity #naqa: F401
+from models.user import UserEntity #naqa: F401
 
 
 TEST_DATABASE_URL = os.getenv(
