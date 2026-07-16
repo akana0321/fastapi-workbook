@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 
 from core.exception_handlers import register_exception_handlers
+from routers.auth import router as auth_router
 from routers.todos import router as todos_router
 
 app = FastAPI(
@@ -19,3 +20,4 @@ async def health_check():
   return {"status": "ok"}
 
 app.include_router(todos_router)
+app.include_router(auth_router)

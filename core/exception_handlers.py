@@ -6,7 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from core.exceptions import TodoNotFoundError
+from core.exceptions import (
+  TodoNotFoundError,
+  UserAlreadyExistsError,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +41,19 @@ async def todo_not_found_handler(
     status_code=status.HTTP_404_NOT_FOUND,
     code="TODO_NOT_FOUND",
     message=f"Todo {exc.todo_id} does not exist.",
+  )
+
+async def user_already_exists_handler(
+    request: Request,
+    exc: UserAlreadyExistsError,
+) -> JSONResponse:
+  return create_error_response(
+    status_code=status.HTTP_409_CONFLICT,
+    code="USER_ALREADY_EXISTS",
+    message=(
+      f"User with email {exc.email} "
+      "already exists"
+    ),
   )
 
 async def validadtion_error_handler(
@@ -106,6 +122,10 @@ def register_exception_handlers(app: FastAPI) -> None:
   app.add_exception_handler(
     TodoNotFoundError,
     todo_not_found_handler
+  )
+  app.add_exception_handler(
+    UserAlreadyExistsError,
+    user_already_exists_handler,
   )
   app.add_exception_handler(
     RequestValidationError,
